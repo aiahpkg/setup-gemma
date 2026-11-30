@@ -1,0 +1,38 @@
+name: Setup Aiah Gemma
+description: Prepare and serve Gemma 4 E2B locally in Linux x64 CI via bare-metal KVM (metal) or prebaked smolmaxxing llama-server.
+author: aiahpkg
+branding:
+  icon: cpu
+  color: orange
+inputs:
+  runtime:
+    description: Local inference runtime ('llama-server' or 'metal')
+    default: 'llama-server'
+  serve:
+    description: Start a job-scoped OpenAI-compatible loopback server shared by subsequent steps
+    default: 'false'
+  context:
+    description: Context window in tokens for the job-scoped server (defaults to 4096)
+    required: false
+  warmup:
+    description: Run llama-server's synthetic inference pass before serving
+    default: 'true'
+  image:
+    description: Override the pinned GHCR runtime image reference
+    required: false
+  token:
+    description: Optional GHCR read token for a private image
+    required: false
+  cache:
+    description: Restore and save the model with the Actions cache service (self-hosted runners only by default)
+    default: 'false'
+outputs:
+  endpoint:
+    description: Local OpenAI-compatible base URL when serve is enabled
+  model:
+    description: Absolute path to the verified Gemma 4 E2B GGUF on the runner
+runs:
+  using: node24
+  main: index.cjs
+  post: post.cjs
+  post-if: always()

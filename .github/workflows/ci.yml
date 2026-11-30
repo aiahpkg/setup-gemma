@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - name: Check shell and script syntax
+        run: |
+          bash -n prepare.sh
+          bash -n scripts/boot/weights-dir.sh
+          bash -n scripts/boot/ghcr.sh
+          bash -n scripts/boot/metal/setup-kvm.sh
+          node --check index.cjs
+          node --check post.cjs
+          python3 -m py_compile scripts/smolmaxxing/download-model.py scripts/boot/metal/serve.py
+      - name: Verify context parser
+        run: |
+          test "$(node scripts/smolmaxxing/context.mts '')" = "4096"
+          test "$(node scripts/smolmaxxing/context.mts '32768')" = "32768"
